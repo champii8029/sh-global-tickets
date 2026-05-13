@@ -1,0 +1,104 @@
+{
+  "theme": "dark",
+  "archetype": "4 - Swiss & High-Contrast (Industrial Tactical Variant)",
+  "design_philosophy": "Modern industrial SCADA meets Linear app. Highly utilitarian, ultra-clean, data-dense but highly legible for plant floor users. Spanish localization throughout.",
+  "colors": {
+    "background": "#09090b",
+    "surface": "#18181b",
+    "surface_hover": "#27272a",
+    "border": "#27272a",
+    "border_focus": "#52525b",
+    "text_primary": "#fafafa",
+    "text_secondary": "#a1a1aa",
+    "accent_primary": "#fafafa", 
+    "status": {
+      "abierto": "#3b82f6",
+      "en_proceso": "#eab308",
+      "cerrado": "#22c55e"
+    },
+    "priority": {
+      "baja": "#3b82f6",
+      "media": "#eab308",
+      "alta": "#f97316",
+      "critica": "#ef4444"
+    }
+  },
+  "typography": {
+    "font_family": {
+      "heading": "'Chivo', sans-serif",
+      "body": "'IBM Plex Sans', sans-serif",
+      "mono": "'JetBrains Mono', monospace"
+    },
+    "scales": {
+      "h1": "text-3xl tracking-tight font-bold text-zinc-50",
+      "h2": "text-2xl tracking-tight font-semibold text-zinc-50",
+      "h3": "text-xl tracking-tight font-medium text-zinc-50",
+      "h4": "text-lg font-medium text-zinc-200",
+      "body": "text-sm text-zinc-400 leading-relaxed",
+      "label": "text-xs font-mono uppercase tracking-widest text-zinc-500"
+    }
+  },
+  "layout_and_spacing": {
+    "container": "w-full max-w-md mx-auto md:max-w-6xl",
+    "padding": "p-4 md:p-6",
+    "gap": "gap-4",
+    "border_radius": "rounded-md",
+    "shadows": "shadow-none",
+    "grid_system": "grid-cols-1 md:grid-cols-12 gap-4"
+  },
+  "components": {
+    "card": "bg-zinc-900 border border-zinc-800 rounded-md p-4",
+    "button_primary": "bg-zinc-50 text-zinc-950 font-medium px-4 py-2 rounded-md hover:bg-zinc-200 transition-colors",
+    "button_secondary": "bg-zinc-800 text-zinc-50 font-medium px-4 py-2 rounded-md border border-zinc-700 hover:bg-zinc-700 transition-colors",
+    "input": "bg-zinc-950 border border-zinc-800 text-zinc-50 px-3 py-2 rounded-md focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 outline-none",
+    "badge": "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border",
+    "bottom_nav": "fixed bottom-0 left-0 right-0 w-full border-t border-zinc-800 bg-zinc-900/90 backdrop-blur-xl flex justify-around items-center h-16 z-50 md:hidden",
+    "side_nav": "hidden md:flex flex-col w-64 border-r border-zinc-800 h-screen fixed left-0 top-0 bg-zinc-950 p-4"
+  },
+  "icons_library": "@phosphor-icons/react",
+  "media": {
+    "login_background": {
+      "url": "https://images.unsplash.com/photo-1654703680115-4ab46aebebc3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzZ8MHwxfHNlYXJjaHwxfHxtYW51ZmFjdHVyaW5nJTIwcGxhbnQlMjBmbG9vcnxlbnwwfHx8fDE3Nzg2Nzk0NjR8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Manufacturing plant floor, used as dark overlay background for login screen"
+    },
+    "avatars": [
+      {
+        "url": "https://images.unsplash.com/photo-1759405185657-f34c8f93858b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NjZ8MHwxfHNlYXJjaHwyfHxmYWN0b3J5JTIwd29ya2VyJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzc4NTg4NzQ5fDA&ixlib=rb-4.1.0&q=85",
+        "role": "Supervisor Avatar"
+      },
+      {
+        "url": "https://images.pexels.com/photos/4486212/pexels-photo-4486212.jpeg",
+        "role": "Técnico Avatar"
+      }
+    ],
+    "ticket_example_image": {
+      "url": "https://images.unsplash.com/photo-1766595680974-e63877a2ab5b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MjJ8MHwxfHNlYXJjaHwyfHxicm9rZW4lMjBpbmR1c3RyaWFsJTIwbWFjaGluZXxlbnwwfHx8fDE3Nzg2Nzk0NjR8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Example image of a broken industrial machine for the ticket detail view"
+    }
+  },
+  "screens_and_flows": {
+    "login": "Minimalist SCADA-like entry. Background image with 60% black overlay. Solid borders on inputs. No gradients.",
+    "dashboard": "Bento grid of stats. High emphasis on numbers (Abiertos, Alta Prioridad). Use compact progress bars or minimal rings for breakdowns.",
+    "ticket_list": "Dense list view similar to Linear. Table on desktop, card stack on mobile. Visual priority markers via colored left border or small badges on cards.",
+    "ticket_detail": "Two-column layout on desktop, stacked on mobile. Left: Issue details, photos, comment thread. Right: Meta properties (Assigned, Priority, Dept, Status) in a strict grid.",
+    "create_ticket": "Form with native-feeling select inputs, large touch targets for mobile, and a prominent photo upload area.",
+    "admin": "Data grid view for user/line management with bulk actions.",
+    "profile": "Simple profile view with prominent Telegram linking toggle/button."
+  },
+  "interactions": {
+    "hover_states": "Surface backgrounds lighten slightly (e.g., bg-zinc-900 to bg-zinc-800), text changes from muted to primary. Border darkens.",
+    "focus_states": "High contrast 1px borders (e.g., border-zinc-500), no blurry rings. Tactile.",
+    "animations": "Snappy, fast transitions. No long floaty animations. 150ms ease-in-out maximum."
+  },
+  "instructions_to_main_agent": [
+    "Install and use `@phosphor-icons/react` for icons.",
+    "Use `Chivo` font for headings and `IBM Plex Sans` for body text. Load from Google Fonts in your index.html or layout wrapper.",
+    "Ensure all components are strictly localized in Spanish: Inicio, Tickets, Crear, Notificaciones, Perfil. Status: Abierto, En Proceso, Cerrado. Priority: Baja, Media, Alta, Crítica.",
+    "The UI must feel like a serious, industrial SCADA system merged with Linear's issue tracker. Strictly follow the dark industrial palette (Zinc-950 base) with vivid semantic accents.",
+    "Mobile layout (default): use standard mobile headers and a sticky bottom nav bar (`bottom_nav` class) for standard screens.",
+    "Desktop layout (`md:` break): switch the bottom nav to a left sidebar (`side_nav` class) and ensure content is padded appropriately.",
+    "Use Shadcn UI customized to match this SCADA dark theme. Remove shadow blobs, increase border contrast, reduce border-radius to `md` or `sm`.",
+    "Make sure forms have generous touch targets (min 44px height) as it is meant for an industrial environment.",
+    "Assign `data-testid` to all interactive elements for testing."
+  ]
+}
