@@ -1,0 +1,34 @@
+{
+  "summary": "Backend: 20/20 pytest tests pass (auth, RBAC, departments, lines, users, tickets CRUD, stats, comments, role scoping). Frontend (web preview on mobile viewport 390x844): login screen renders with all required testIDs and demo accounts; admin login redirects to dashboard with 5 tabs (Inicio/Tickets/Crear/Admin/Perfil), 'POR ESTADO' and 'POR PRIORIDAD' sections visible; lider login correctly hides the Admin tab (RBAC OK); Perfil shows user info, Telegram link input and Cerrar Sesión button. Ticket create form renders correctly with dept pills, line pills, priority pills, ubicación, foto buttons.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "app/(app)/create.tsx", "issue": "After tapping CREAR TICKET (testid submit-ticket) with title+desc+dept IT+priority alta filled, the form visibly resets but the URL stays at /create and the new ticket does NOT appear in the Tickets list (count remains 0) and dashboard Total stays 0. Expected behavior per spec: success should navigate to /ticket/[id]. Likely cause: handleSubmit silently catches an error (e.g. missing 'line' / 'location' / image_base64 server-side validation, OR router.replace path mismatch). Need to verify backend POST /api/tickets is actually being called from the UI and inspect any toast/alert.", "testID": "submit-ticket", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "Create Ticket end-to-end (UI → POST /api/tickets → redirect to detail)", "issue": "UI submission does not yield a created ticket in the list. Backend endpoint itself works (verified via pytest test_create_ticket).", "affected_testIDs": ["submit-ticket", "ticket-title", "ticket-desc", "priority-alta"]}
+    ],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "global", "issue": "Console warning: 'props.pointerEvents is deprecated. Use style.pointerEvents' (non-blocking, future React Native compatibility)"}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_dk_backend.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Debug Create Ticket UI submit: verify network call in app/(app)/create.tsx — confirm api.post('/tickets', payload) executes, validate payload (title, description, department, priority must be valid), handle errors with visible toast/Alert, and ensure router.replace(`/ticket/${id}`) runs on success.",
+    "Optional: add an error/loading state indicator to submit-ticket button so failures are visible to the user.",
+    "Optional cleanup: bcrypt warning in backend logs ('module bcrypt has no attribute __about__') is harmless but can be silenced by pinning bcrypt<4.1 or upgrading passlib."
+  ],
+  "critical_code_review_comments": [
+    "server.py short_id uses (count_documents()+1) which is NOT atomic — concurrent ticket creation can yield duplicate TK-NNNNN. Consider a Mongo counters collection with findOneAndUpdate $inc.",
+    "/api/users allows 'manager' role (require_roles('admin','manager')) — spec said admin only, but lider 403 is what was actually requested in tests. OK.",
+    "Ticket delete is admin-only (good). update_user has 'allowed' whitelist — good."
+  ],
+  "updated_files": ["/app/backend/tests/test_dk_backend.py (new)"],
+  "success_rate": {"backend": "100%", "frontend": "~85% (login, RBAC tabs, dashboard, list filters, profile OK; create-ticket submit broken)"},
+  "seed_data_creation": "None persisted; all TEST_ prefixed pytest data cleaned up. One UI submit attempt did not create a ticket.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend regression suite at /app/backend/tests/test_dk_backend.py — run with EXPO_PUBLIC_BACKEND_URL set. Frontend testIDs confirmed: login-card, login-email, login-password, login-submit, ticket-title, ticket-desc, priority-baja/media/alta/critica, submit-ticket, telegram-chatid, link-telegram, logout-btn, stat-total. After main agent fixes the create-ticket submit flow, retest by: login admin → tab Crear → fill testids → click submit-ticket → expect URL /ticket/<id> → tab Tickets shows TK-00001.",
+  "rca_of_issue": "Create Ticket UI: form clears on submit (so handleSubmit runs) but no ticket created and no navigation. Backend POST /api/tickets is verified working via pytest. Most likely cause is one of: (a) frontend swallows error from api.post without Alert; (b) the line picker requires a value that's missing because the 'minus' icon is selected by default (Línea/Área shows a deselect/clear icon highlighted) — if create.tsx sends line as undefined the backend accepts it (Optional), so this is unlikely the cause; (c) router.replace path is wrong (e.g. '/ticket/[id]' template not resolved). Reproduction: admin login → Crear → fill title/desc, tap IT, tap alta, tap CREAR TICKET → form resets, URL stays /create, list empty. Mitigation: inspect handleSubmit in app/(app)/create.tsx, add try/catch with Alert.alert and console.log of response/error."
+}
