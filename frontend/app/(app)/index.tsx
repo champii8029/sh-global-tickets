@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, RefreshControl, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, ScrollView, RefreshControl, TouchableOpacity, Image } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { api } from "../../src/api";
 import { useAuth } from "../../src/auth";
@@ -47,9 +47,14 @@ export default function Dashboard() {
       contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} tintColor={theme.text} />}
     >
-      <Text style={styles.mono}>HOLA, {user?.full_name.toUpperCase()}</Text>
-      <Text style={styles.h1}>Panel de Control</Text>
-      <Text style={styles.sub}>{user?.department ? `Depto: ${user.department} · ` : ""}Rol: {user?.role}</Text>
+      <View style={styles.headerRow}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.mono}>HOLA, {user?.full_name.toUpperCase()}</Text>
+          <Text style={styles.h1}>Panel de Control</Text>
+          <Text style={styles.sub}>{user?.department ? `Depto: ${user.department} · ` : ""}Rol: {user?.role}</Text>
+        </View>
+        <Image source={require("../../assets/images/sh-logo.png")} style={styles.headerLogo} resizeMode="contain" />
+      </View>
 
       {/* Stats cards */}
       <View style={styles.statsRow}>
@@ -114,8 +119,10 @@ export default function Dashboard() {
 
 const styles = StyleSheet.create({
   mono: { color: theme.textDim, fontSize: 10, letterSpacing: 2, fontWeight: "700" },
+  headerRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 },
+  headerLogo: { width: 64, height: 48, backgroundColor: "#ffffff", borderRadius: 6 },
   h1: { color: theme.text, fontSize: 28, fontWeight: "800", marginTop: 4, letterSpacing: -0.5 },
-  sub: { color: theme.textMuted, marginTop: 4, marginBottom: 20, fontSize: 13 },
+  sub: { color: theme.textMuted, marginTop: 4, fontSize: 13 },
   statsRow: { flexDirection: "row", gap: 12, marginBottom: 4 },
   statCard: { backgroundColor: theme.surface, padding: 18, borderRadius: 8, borderWidth: 1, borderColor: theme.border },
   statLabel: { color: theme.textDim, fontSize: 10, letterSpacing: 2, fontWeight: "700" },

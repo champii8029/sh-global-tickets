@@ -8,14 +8,12 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  ImageBackground,
+  Image,
   ScrollView,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "../src/auth";
 import { theme } from "../src/theme";
-
-const BG = "https://images.unsplash.com/photo-1654703680115-4ab46aebebc3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzZ8MHwxfHNlYXJjaHwxfHxtYW51ZmFjdHVyaW5nJTIwcGxhbnQlMjBmbG9vcnxlbnwwfHx8fDE3Nzg2Nzk0NjR8MA&ixlib=rb-4.1.0&q=85";
 
 export default function Login() {
   const router = useRouter();
@@ -39,91 +37,94 @@ export default function Login() {
   };
 
   return (
-    <ImageBackground source={{ uri: BG }} style={styles.bg} blurRadius={2}>
-      <View style={styles.overlay}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          style={{ flex: 1 }}
+    <View style={styles.bg}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
         >
-          <ScrollView
-            contentContainerStyle={styles.scroll}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View style={styles.brandBox}>
-              <Text style={styles.brandMono}>DK · INCIDENT RESPONSE</Text>
-              <Text style={styles.brandTitle}>Control de Tickets</Text>
-              <Text style={styles.brandSub}>
-                Reporta, asigna y resuelve incidencias en planta.
+          <View style={styles.logoWrap}>
+            <Image source={require("../assets/images/sh-logo.png")} style={styles.logo} resizeMode="contain" />
+          </View>
+
+          <View style={styles.brandBox}>
+            <Text style={styles.brandMono}>SH GLOBAL · INCIDENT RESPONSE</Text>
+            <Text style={styles.brandTitle}>Control de Tickets</Text>
+            <Text style={styles.brandSub}>
+              Reporta, asigna y resuelve incidencias en planta.
+            </Text>
+          </View>
+
+          <View style={styles.card} testID="login-card">
+            <Text style={styles.label}>EMAIL</Text>
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              style={styles.input}
+              placeholder="tucorreo@empresa.com"
+              placeholderTextColor={theme.textMuted}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              testID="login-email"
+            />
+            <Text style={[styles.label, { marginTop: 16 }]}>CONTRASEÑA</Text>
+            <TextInput
+              value={password}
+              onChangeText={setPassword}
+              style={styles.input}
+              placeholder="••••••••"
+              placeholderTextColor={theme.textMuted}
+              secureTextEntry
+              testID="login-password"
+            />
+
+            {err && (
+              <Text style={styles.err} testID="login-error">
+                {err}
               </Text>
-            </View>
+            )}
 
-            <View style={styles.card} testID="login-card">
-              <Text style={styles.label}>EMAIL</Text>
-              <TextInput
-                value={email}
-                onChangeText={setEmail}
-                style={styles.input}
-                placeholder="tucorreo@empresa.com"
-                placeholderTextColor={theme.textMuted}
-                autoCapitalize="none"
-                keyboardType="email-address"
-                testID="login-email"
-              />
-              <Text style={[styles.label, { marginTop: 16 }]}>CONTRASEÑA</Text>
-              <TextInput
-                value={password}
-                onChangeText={setPassword}
-                style={styles.input}
-                placeholder="••••••••"
-                placeholderTextColor={theme.textMuted}
-                secureTextEntry
-                testID="login-password"
-              />
-
-              {err && (
-                <Text style={styles.err} testID="login-error">
-                  {err}
-                </Text>
+            <TouchableOpacity
+              style={[styles.btn, busy && { opacity: 0.6 }]}
+              onPress={onSubmit}
+              disabled={busy}
+              testID="login-submit"
+            >
+              {busy ? (
+                <ActivityIndicator color="#09090b" />
+              ) : (
+                <Text style={styles.btnText}>INICIAR SESIÓN</Text>
               )}
+            </TouchableOpacity>
 
-              <TouchableOpacity
-                style={[styles.btn, busy && { opacity: 0.6 }]}
-                onPress={onSubmit}
-                disabled={busy}
-                testID="login-submit"
-              >
-                {busy ? (
-                  <ActivityIndicator color="#09090b" />
-                ) : (
-                  <Text style={styles.btnText}>INICIAR SESIÓN</Text>
-                )}
-              </TouchableOpacity>
-
-              <View style={styles.demoBox}>
-                <Text style={styles.demoTitle}>CUENTAS DEMO</Text>
-                <Text style={styles.demoText}>admin@dk.local · Admin123!</Text>
-                <Text style={styles.demoText}>manager@dk.local · Manager123!</Text>
-                <Text style={styles.demoText}>tecnico@dk.local · Tecnico123!</Text>
-                <Text style={styles.demoText}>lider@dk.local · Lider123!</Text>
-              </View>
+            <View style={styles.demoBox}>
+              <Text style={styles.demoTitle}>CUENTAS DEMO</Text>
+              <Text style={styles.demoText}>admin@dk.local · Admin123!</Text>
+              <Text style={styles.demoText}>manager@dk.local · Manager123!</Text>
+              <Text style={styles.demoText}>tecnico@dk.local · Tecnico123!</Text>
+              <Text style={styles.demoText}>lider@dk.local · Lider123!</Text>
             </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </View>
-    </ImageBackground>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   bg: { flex: 1, backgroundColor: theme.bg },
-  overlay: { flex: 1, backgroundColor: "rgba(9,9,11,0.85)" },
-  scroll: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 24 },
-  brandBox: { alignItems: "flex-start", marginBottom: 8 },
+  scroll: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 20 },
+  logoWrap: { alignItems: "center", marginBottom: 4 },
+  logo: { width: 160, height: 90, backgroundColor: "#ffffff", borderRadius: 12, padding: 8 },
+  brandBox: { alignItems: "flex-start" },
   brandMono: {
-    color: theme.textMuted,
+    color: "#10b981",
     fontSize: 11,
     letterSpacing: 2,
-    fontWeight: "600",
+    fontWeight: "700",
     marginBottom: 8,
   },
   brandTitle: { color: theme.text, fontSize: 32, fontWeight: "800", letterSpacing: -0.5 },

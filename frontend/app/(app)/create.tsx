@@ -22,10 +22,11 @@ export default function CreateTicket() {
   const [location, setLocation] = useState("");
   const [image, setImage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [errMsg, setErrMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    api.get("/departments").then((d: any) => { setDepartments(d); if (d[0]) setDept(d[0].name); });
-    api.get("/lines").then((d: any) => setLines(d));
+    api.get("/departments").then((d: any) => { setDepartments(d); if (d[0]) setDept(d[0].name); }).catch(() => {});
+    api.get("/lines").then((d: any) => setLines(d)).catch(() => {});
   }, []);
 
   const pickImage = async () => {
@@ -51,8 +52,9 @@ export default function CreateTicket() {
   };
 
   const submit = async () => {
+    setErrMsg(null);
     if (!title.trim() || !desc.trim() || !dept) {
-      Alert.alert("Faltan datos", "Título, descripción y departamento son obligatorios.");
+      setErrMsg("Título, descripción y departamento son obligatorios.");
       return;
     }
     setBusy(true);
@@ -61,12 +63,10 @@ export default function CreateTicket() {
         title, description: desc, department: dept, priority,
         location: location || null, line: line || null, image_base64: image,
       });
-      Alert.alert("✅ Ticket creado", `Folio: ${t.short_id}`, [
-        { text: "Ver", onPress: () => router.replace(`/ticket/${t.id}`) },
-      ]);
       setTitle(""); setDesc(""); setLocation(""); setImage(null); setPriority("media");
+      router.replace(`/ticket/${t.id}`);
     } catch (e: any) {
-      Alert.alert("Error", e.message);
+      setErrMsg(e?.message || "Error al crear ticket");
     } finally {
       setBusy(false);
     }
@@ -148,7 +148,18 @@ export default function CreateTicket() {
           </View>
         )}
 
-        <TouchableOpacity style={[styles.submit, busy && { opacity: 0.6 }]} onPress={submit} disabled={busy} testID="submit-ticket">
+        {errMsg && (
+          <View style={{ marginTop: 16, padding: 12, borderWidth: 1, borderColor: theme.critica, borderRadius: 6, backgroundColor: theme.critica + "22" }}>
+            <Text style={{ color: theme.critica, fontSize: 13 }} testID="create-error">{errMsg}</Text>
+          </View>
+        )}
+
+        <TouchableOpacity
+          style={[styles.submit, (busy || !dept) && { opacity: 0.6 }]}
+          onPress={submit}
+          disabled={busy || !dept}
+          testID="submit-ticket"
+        >
           {busy ? <ActivityIndicator color={theme.bg} /> : <Text style={styles.submitText}>CREAR TICKET</Text>}
         </TouchableOpacity>
       </ScrollView>

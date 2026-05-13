@@ -45,9 +45,13 @@ export default function Profile() {
       <Text style={[styles.label, { marginTop: 24, paddingHorizontal: 0 }]}>NOTIFICACIONES TELEGRAM</Text>
       <View style={styles.card}>
         <Text style={styles.help}>
-          Recibe notificaciones en Telegram. Para obtener tu Chat ID, busca el bot{" "}
-          <Text style={{ color: theme.text }}>@userinfobot</Text> en Telegram, envíale{" "}
-          <Text style={{ color: theme.text }}>/start</Text> y copia el ID.
+          Recibe notificaciones en Telegram. La forma más fácil:{" "}
+          <Text style={{ color: theme.text, fontWeight: "700" }}>abre Telegram</Text>, busca el bot{" "}
+          <Text style={{ color: "#10b981", fontWeight: "700" }}>@DLP_SHGLOBAL_Bot</Text> y envíale:
+          {"\n\n"}
+          <Text style={{ color: theme.text, fontFamily: "monospace" }}>/vincular {user?.email}</Text>
+          {"\n\n"}
+          Tu cuenta quedará vinculada automáticamente. También puedes pegar tu Chat ID manualmente abajo.
         </Text>
         <TextInput
           value={chatId} onChangeText={setChatId}

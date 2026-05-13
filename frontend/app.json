@@ -1,37 +1,50 @@
 {
   "expo": {
-    "name": "frontend",
-    "slug": "frontend",
+    "name": "SH Global - Tickets",
+    "slug": "sh-global-tickets",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "frontend",
-    "userInterfaceStyle": "automatic",
+    "icon": "./assets/images/sh-logo.png",
+    "scheme": "shglobal",
+    "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Adjuntar fotos de incidencias en tickets",
+        "NSPhotoLibraryUsageDescription": "Seleccionar fotos para tickets"
+      }
     },
     "android": {
+      "package": "com.shglobal.tickets",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#000"
+        "foregroundImage": "./assets/images/sh-logo.png",
+        "backgroundColor": "#ffffff"
       },
+      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"],
       "edgeToEdgeEnabled": true
     },
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/sh-logo.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
+          "image": "./assets/images/sh-logo.png",
+          "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#000"
+          "backgroundColor": "#09090b"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Adjuntar fotos a tickets de incidencias",
+          "cameraPermission": "Tomar fotos para tickets de incidencias"
         }
       ]
     ],

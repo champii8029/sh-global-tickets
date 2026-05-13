@@ -114,6 +114,12 @@ class DepartmentIn(BaseModel):
     name: str
 
 
+class ChatMessageIn(BaseModel):
+    text: str
+    image_base64: Optional[str] = None
+    notify_telegram: bool = False
+
+
 # ---------- Helpers ----------
 def now() -> datetime:
     return datetime.now(timezone.utc)
@@ -569,6 +575,116 @@ async def delete_ticket(tid: str, admin: dict = Depends(require_roles("admin")))
     return {"ok": True}
 
 
+# ---------- Telegram long polling (auto-link via /vincular email) ----------
+_polling_task: Optional[asyncio.Task] = None
+
+
+async def _process_telegram_update(update: dict):
+    msg = update.get("message") or update.get("edited_message") or {}
+    text = (msg.get("text") or "").strip()
+    chat = msg.get("chat") or {}
+    chat_id = str(chat.get("id", ""))
+    if not chat_id or not text:
+        return
+
+    if text.startswith("/start"):
+        await send_telegram(
+            chat_id,
+            "👋 <b>DK Incident Response</b>\n\nTu Chat ID es: <code>" + chat_id + "</code>\n\n"
+            "Para vincular automáticamente tu cuenta, envía:\n"
+            "<code>/vincular tu-email@dk.local</code>",
+        )
+        return
+
+    if text.startswith("/vincular"):
+        parts = text.split(maxsplit=1)
+        if len(parts) < 2:
+            await send_telegram(chat_id, "❌ Uso: <code>/vincular tu-email@dk.local</code>")
+            return
+        email = parts[1].strip().lower()
+        u = await db.users.find_one({"email": email})
+        if not u:
+            await send_telegram(chat_id, f"❌ No encontré la cuenta <code>{email}</code>")
+            return
+        await db.users.update_one({"id": u["id"]}, {"$set": {"telegram_chat_id": chat_id}})
+        await send_telegram(
+            chat_id,
+            f"✅ <b>Cuenta vinculada</b>\nHola {u['full_name']}, recibirás notificaciones de tickets de tu departamento.",
+        )
+        return
+
+    if text.startswith("/id"):
+        await send_telegram(chat_id, f"🆔 Tu Chat ID: <code>{chat_id}</code>")
+        return
+
+
+async def telegram_polling_loop():
+    if not TELEGRAM_BOT_TOKEN:
+        log.info("Telegram polling disabled (no token)")
+        return
+    log.info("Telegram polling started")
+    offset = 0
+    base = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}"
+    async with httpx.AsyncClient(timeout=35) as c:
+        while True:
+            try:
+                r = await c.get(f"{base}/getUpdates", params={"offset": offset, "timeout": 25})
+                data = r.json()
+                for upd in data.get("result", []):
+                    offset = upd["update_id"] + 1
+                    try:
+                        await _process_telegram_update(upd)
+                    except Exception as e:
+                        log.warning(f"Update handler error: {e}")
+            except Exception as e:
+                log.warning(f"Telegram poll error: {e}")
+                await asyncio.sleep(5)
+
+
+# ---------- Routes: Department Chat ----------
+def user_can_access_dept_chat(user: dict, department: str) -> bool:
+    if user["role"] == "admin":
+        return True
+    return user.get("department") == department
+
+
+@api.get("/chat/{department}/messages")
+async def get_chat_messages(department: str, after: Optional[str] = None, user: dict = Depends(get_current_user)):
+    if not user_can_access_dept_chat(user, department):
+        raise HTTPException(403, "Sin acceso al chat de este departamento")
+    q: dict = {"department": department}
+    if after:
+        try:
+            after_dt = datetime.fromisoformat(after.replace("Z", "+00:00"))
+            q["created_at"] = {"$gt": after_dt}
+        except Exception:
+            pass
+    cursor = db.chat_messages.find(q, {"_id": 0}).sort("created_at", 1).limit(200)
+    msgs = await cursor.to_list(200)
+    return msgs
+
+
+@api.post("/chat/{department}/messages")
+async def post_chat_message(department: str, data: ChatMessageIn, user: dict = Depends(get_current_user)):
+    if not user_can_access_dept_chat(user, department):
+        raise HTTPException(403, "Sin acceso al chat de este departamento")
+    msg = {
+        "id": str(uuid.uuid4()),
+        "department": department,
+        "text": data.text,
+        "image_base64": data.image_base64,
+        "author": {"id": user["id"], "full_name": user["full_name"], "role": user["role"]},
+        "created_at": now(),
+    }
+    await db.chat_messages.insert_one(msg)
+    msg.pop("_id", None)
+
+    if data.notify_telegram:
+        notif = f"💬 <b>Chat {department}</b>\n<b>{user['full_name']}:</b> {data.text[:200]}"
+        asyncio.create_task(notify_department(department, notif))
+    return msg
+
+
 # ---------- Telegram webhook (optional, for /start) ----------
 @api.post("/telegram/webhook")
 async def telegram_webhook(payload: dict):
@@ -598,9 +714,15 @@ app.add_middleware(
 @app.on_event("startup")
 async def on_startup():
     await seed_initial_data()
+    global _polling_task
+    if TELEGRAM_BOT_TOKEN and _polling_task is None:
+        _polling_task = asyncio.create_task(telegram_polling_loop())
     log.info("DK backend ready")
 
 
 @app.on_event("shutdown")
 async def on_shutdown():
+    global _polling_task
+    if _polling_task:
+        _polling_task.cancel()
     client.close()
